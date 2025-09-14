@@ -1,0 +1,194 @@
+ :root {
+    --primary-color: #2c3e50;
+    --secondary-color: #34495e;
+    --accent-color: #e67e22;
+    --background-color: #ecf0f1;
+    --border-color: #bdc3c7;
+    --shadow: 0 4px 8px rgba(0,0,0,0.1);
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--background-color);
+    margin: 0;
+    padding: 30px;
+    color: var(--primary-color);
+    background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 700;
+    font-size: 2.5rem;
+    color: var(--secondary-color);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+#task-form {
+    display: flex;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+#task-input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 18px;
+    outline: none;
+    transition: border-color 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+#task-input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 8px var(--accent-color);
+}
+
+button {
+    padding: 14px 25px;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(230, 126, 34, 0.5);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+button:hover {
+    background-color: #d96f1a;
+    box-shadow: 0 6px 16px rgba(217, 111, 26, 0.7);
+}
+
+.progress-container {
+    margin-bottom: 30px;
+}
+
+.progress-container h2 {
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--secondary-color);
+    margin-bottom: 12px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 24px;
+    background-color: var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--accent-color);
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px var(--accent-color);
+}
+
+#progress-text {
+    margin-top: 8px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    text-align: right;
+}
+
+#task-list {
+    list-style: none;
+    padding: 0;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-bottom: 15px;
+    background: white;
+    box-shadow: var(--shadow);
+    transition: background-color 0.3s ease;
+}
+
+.task-item.completed {
+    opacity: 0.5;
+    text-decoration: line-through;
+    background-color: #f0f0f0;
+}
+
+.task-text {
+    flex: 1;
+    margin-right: 15px;
+    font-size: 1.2rem;
+    color: var(--primary-color);
+    user-select: none;
+}
+
+.task-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.task-buttons button {
+    padding: 8px 14px;
+    font-size: 14px;
+    margin: 0;
+    border-radius: 6px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.edit-btn {
+    background-color: #2980b9;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #1c5980;
+    box-shadow: 0 4px 12px rgba(41, 128, 185, 0.6);
+}
+
+.complete-btn {
+    background-color: #f39c12;
+    color: white;
+}
+
+.complete-btn:hover {
+    background-color: #d87e0a;
+    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.6);
+}
+
+.delete-btn {
+    background-color: #c0392b;
+    color: white;
+}
+
+.delete-btn:hover {
+    background-color: #8e261d;
+    box-shadow: 0 4px 12px rgba(192, 57, 43, 0.6);
+}
