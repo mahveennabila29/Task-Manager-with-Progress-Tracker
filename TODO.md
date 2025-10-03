@@ -1,3 +1,0 @@
-- [x] Add priority select input in index.html with id "task-priority" and options low, medium, high
-- [x] Fix id reference in script.js from taskPriority to task-priority in the submit event handler
-- [ ] Test the add task functionality

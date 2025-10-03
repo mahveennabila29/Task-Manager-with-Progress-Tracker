@@ -36,6 +36,17 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('tasks', JSON.stringify(tasks));
     }
 
+    function populateAssigneeSelect() {
+        const select = document.getElementById('task-assignee');
+        select.innerHTML = '<option value="" disabled selected>Assign to Employee</option>';
+        users.forEach(user => {
+            const option = document.createElement('option');
+            option.value = user.email;
+            option.textContent = user.email;
+            select.appendChild(option);
+        });
+    }
+
     function getFilteredTasks() {
         let filtered = tasks;
         const statusFilter = filterStatus.value;
@@ -49,24 +60,48 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderTasks() {
         const filteredTasks = getFilteredTasks();
         taskList.innerHTML = '';
+        const tasksByAssignee = {};
         filteredTasks.forEach(task => {
-            const li = document.createElement('li');
-            li.className = 'task-item';
-            if (task.completed) li.classList.add('completed');
-
-            li.innerHTML = `
-                <strong>${task.title}</strong>
-                ${task.description ? `<p>${task.description}</p>` : ''}
-                ${task.dueDate ? `<p>Due: ${task.dueDate}</p>` : ''}
-                <p>Category: ${task.category}</p>
-                <div class="task-buttons">
-                    <button class="edit-btn" data-id="${task.id}">Edit</button>
-                    <button class="complete-btn" data-id="${task.id}">${task.completed ? 'Undo' : 'Complete'}</button>
-                    <button class="delete-btn" data-id="${task.id}">Delete</button>
+            const assignee = task.assignedTo || 'Unassigned';
+            if (!tasksByAssignee[assignee]) tasksByAssignee[assignee] = [];
+            tasksByAssignee[assignee].push(task);
+        });
+        for (const [assignee, empTasks] of Object.entries(tasksByAssignee)) {
+            const section = document.createElement('div');
+            section.className = 'employee-section';
+            const completedCount = empTasks.filter(t => t.completed).length;
+            const totalCount = empTasks.length;
+            const percentage = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+            section.innerHTML = `
+                <h3>${assignee}</h3>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percentage}%"></div>
+                    </div>
+                    <p>${Math.round(percentage)}% Complete</p>
                 </div>
             `;
-            taskList.appendChild(li);
-        });
+            const ul = document.createElement('ul');
+            empTasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = 'task-item';
+                if (task.completed) li.classList.add('completed');
+                li.innerHTML = `
+                    <strong>${task.title}</strong> ${task.completed ? '<span class="completed-badge">✓ Completed</span>' : ''}
+                    ${task.description ? `<p>${task.description}</p>` : ''}
+                    ${task.dueDate ? `<p>Due: ${task.dueDate}</p>` : ''}
+                    <p>Category: ${task.category}</p>
+                <div class="task-buttons">
+                    ${task.assignedTo === currentUser ? `<button class="edit-btn" data-id="${task.id}">Edit</button>` : ''}
+                    ${task.assignedTo === currentUser ? `<button class="complete-btn" data-id="${task.id}">${task.completed ? 'Undo' : 'Complete'}</button>` : ''}
+                    <button class="delete-btn" data-id="${task.id}">Delete</button>
+                </div>
+                `;
+                ul.appendChild(li);
+            });
+            section.appendChild(ul);
+            taskList.appendChild(section);
+        }
         updateProgress();
     }
 
@@ -78,13 +113,15 @@ document.addEventListener('DOMContentLoaded', () => {
         progressText.textContent = `${Math.round(percentage)}% Complete`;
     }
 
-    function addTask(title, description, dueDate, category) {
+    function addTask(title, description, dueDate, priority, category, assignedTo) {
         const task = {
             id: Date.now(),
             title: title,
             description: description,
             dueDate: dueDate,
+            priority: priority,
             category: category,
+            assignedTo: assignedTo,
             completed: false
         };
         tasks.push(task);
@@ -138,13 +175,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const dueDate = taskDueDate.value;
         const priority = document.getElementById('task-priority').value;
         const category = taskCategory.value;
-        if (title) {
-            addTask(title, description, dueDate, priority, category);
+        const assignedTo = document.getElementById('task-assignee').value;
+        if (title && assignedTo) {
+            addTask(title, description, dueDate, priority, category, assignedTo);
             taskTitle.value = '';
             taskDescription.value = '';
             taskDueDate.value = '';
             taskPriority.value = 'medium';
             taskCategory.value = 'Personal';
+            document.getElementById('task-assignee').value = '';
+        } else if (!assignedTo) {
+            alert('Please select an assignee.');
         }
     });
 
@@ -155,7 +196,17 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (e.target.classList.contains('complete-btn')) {
             toggleComplete(id);
         } else if (e.target.classList.contains('delete-btn')) {
-            deleteTask(id);
+            const li = e.target.closest('li.task-item');
+            if (li) {
+                li.classList.add('highlight-delete');
+            }
+            if (confirm('Are you sure you want to delete this task?')) {
+                deleteTask(id);
+            } else {
+                if (li) {
+                    li.classList.remove('highlight-delete');
+                }
+            }
         }
     });
 
@@ -167,6 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function showTaskManager() {
         authContainer.style.display = 'none';
         taskManager.style.display = 'block';
+        populateAssigneeSelect();
     }
 
     function saveUsers() {
@@ -237,7 +289,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Removed searchInput event listener because searchInput is not defined
     filterStatus.addEventListener('change', renderTasks);
-    filterPriority.addEventListener('change', renderTasks);
 
     if (currentUser) {
         showTaskManager();
